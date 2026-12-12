@@ -1340,6 +1340,11 @@ function bgmTick(){const c=BGM.ctx,T=TRACKS[BGM.i];if(!T)return;const q=60/T.bpm
   bgmNote(ch[[0,1,2,1,0,1,2,1][e]]+12,BGM.next,q*1.2,.05);if(e===0)bgmNote(ch[0]-12,BGM.next,q*3.5,.06);
   if(e%2===0){const m=T.mel[(Math.floor(st/2))%T.mel.length];if(m)bgmNote(m,BGM.next,q*1.6,.08)}
   BGM.step++;BGM.next+=q/2}}
+function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let AU=null;function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!AU){AU=document.createElement('audio');AU.src=silentWav();AU.loop=true;AU.setAttribute('playsinline','');AU.volume=.01}const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+ const c=getAC();if(c){try{c.resume()}catch(e){}try{const bf=c.createBuffer(1,1,22050),sr=c.createBufferSource();sr.buffer=bf;sr.connect(c.destination);sr.start(0)}catch(e){}}}
+['touchend','pointerup','click'].forEach(ev=>document.addEventListener(ev,()=>{if(!BGM.unlocked){BGM.unlocked=1;unlockAudio()}else if(BGM.ctx&&BGM.ctx.state!=='running'){try{BGM.ctx.resume()}catch(e){}}},{capture:true,passive:true}));
 function getAC(){if(!BGM.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const c=BGM.ctx=new AC(),bus=c.createGain(),lp=c.createBiquadFilter(),dl=c.createDelay(),fb=c.createGain();
   lp.type='lowpass';lp.frequency.value=2600;dl.delayTime.value=.28;fb.gain.value=.28;bus.gain.value=.9;bus.connect(lp);lp.connect(c.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(c.destination);BGM.bus=bus}
  try{BGM.ctx.resume()}catch(e){}return BGM.ctx}
@@ -1357,7 +1362,7 @@ function bgmSet(i){if(!getAC()){toast('이 기기에서는 음악을 틀 수 없
  if(i<0){b.classList.remove('on');$('#bgmn').textContent='음악 끔';return}
  try{BGM.ctx.resume()}catch(e){}BGM.step=0;BGM.next=BGM.ctx.currentTime+.1;BGM.timer=setInterval(bgmTick,100);bgmTick();b.classList.add('on');$('#bgmn').textContent=TRACKS[i].name}
 $('#bgm').onclick=()=>bgmSet(BGM.i+1>=TRACKS.length?-1:BGM.i+1);
-document.addEventListener('visibilitychange',()=>{if(BGM.ctx){document.hidden?BGM.ctx.suspend():BGM.i>=0&&BGM.ctx.resume()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BGM.ctx)BGM.ctx.suspend();if(AU)AU.pause()}else{if(BGM.ctx)BGM.ctx.resume();if(AU&&BGM.unlocked){const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{})}}});
 function roomManager(){const mb=$('#mbox');$('#modal').hidden=false;const draw=()=>{const L=roomCats();mb.innerHTML=`<h2>방에 둘 냥이</h2><p>최대 6마리까지 골라요 (${L.length}/6)</p><div class="mgrid">${ownedCats().map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${L.includes(c.id)}"><img src="${catThumb(c)}" alt="">${esc(c.name)}</button>`).join('')}</div><button class="go" type="button" id="mok" style="margin-top:0">완료</button>`;
  mb.querySelector('.mgrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;let L2=roomCats().slice();const id=b.dataset.id;if(L2.includes(id)){if(L2.length<=1){toast('한 마리는 있어야 해요');return}L2=L2.filter(x=>x!==id)}else{if(L2.length>=6){toast('6마리까지 둘 수 있어요');return}L2.push(id)}S.roomCats=L2;save();draw()};
  $('#mok').onclick=()=>{$('#modal').hidden=true;render()}};draw()}
