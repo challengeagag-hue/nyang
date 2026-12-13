@@ -96,6 +96,28 @@ header h1{font-size:30px;flex:1;color:#3d2f63;text-shadow:0 2px 0 #fff}
 .locsw::-webkit-scrollbar{display:none}
 .locsw button{flex:none;min-height:36px;border-radius:99px;padding:0 12px;font-family:Jua;font-size:14px;color:var(--sub);background:var(--soft);box-shadow:var(--pfi);white-space:nowrap}
 .locsw button small{font-size:12px;opacity:.75;margin-left:4px}
+.gbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gbtns button{background:var(--soft);border-radius:22px;padding:12px 6px;box-shadow:var(--pfs);font-family:Jua;font-size:15px;color:var(--ink);min-height:96px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gbtns svg{width:34px;height:34px}
+.gbtns small{font-family:Gaegu;font-weight:700;font-size:13px;color:var(--sub);line-height:1.15}
+#game{position:fixed;inset:0;z-index:45;background:linear-gradient(#f6eed6,#e6dab4);display:flex;flex-direction:column}
+#game[hidden]{display:none}
+.ghead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;font-family:Jua;font-size:19px;color:var(--ink)}
+.ghead span{margin-left:auto;font-size:17px}
+.ghead button{background:var(--card);border-radius:99px;padding:0 16px;min-height:40px;box-shadow:var(--pfs);font-family:Jua;font-size:15px;color:var(--ink)}
+#garea{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#garea canvas{position:absolute;inset:0;width:100%;height:100%}
+.mole{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px;max-width:420px;margin:10px auto}
+.mole button{aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#5e4532 52%,#9c7a55 54%,#b9946a 70%);box-shadow:var(--pfi);position:relative;overflow:hidden;touch-action:manipulation}
+.mole button svg{position:absolute;left:14%;width:72%;bottom:-85%;transition:bottom .12s ease-out}
+.mole button.up svg{bottom:8%}
+.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;max-width:420px;margin:0 auto}
+.pair button{aspect-ratio:4/5;border-radius:20px;background:#a8c97c radial-gradient(circle at 50% 55%,#c6dfa4 18%,transparent 19%);box-shadow:var(--pfs);transition:transform .2s,background .2s}
+.pair button img{width:88%;opacity:0;transition:opacity .15s}
+.pair button.open{background:#e4efd2;transform:rotateY(0) scale(1.03)}
+.pair button.open img{opacity:1}
+.pair button.done{background:#f4e2a8}
+
 .mgrid button small{display:block;font-size:11px;color:var(--sub);font-family:Gaegu}
 .locsw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--pfs)}
 .bgmbtn{top:56px!important}
@@ -162,6 +184,11 @@ header h1{font-size:30px;flex:1;color:#3d2f63;text-shadow:0 2px 0 #fff}
 <section class="card" id="gardenc" hidden><h3 style="font-size:20px">마당 텃밭</h3><button type="button" class="mgbtn" id="ymanage" style="margin:4px 0 4px">냥이 넣고 빼기</button><div class="plots" id="plots"></div><p class="muted" style="margin:8px 0 0">씨앗을 심으면 실제 시간이 지나면서 자라요. 다 자라면 수확해서 보물과 츄르를 얻어요.</p></section>
 <section class="card" id="emptyc" hidden><p class="muted" style="margin:0 0 10px" id="emptyt"></p><button type="button" class="go" id="emanage" style="margin-top:0">냥이 데려오기</button></section>
 <section class="card" id="outc" hidden></section>
+<section class="card" id="gamec"><h3 style="font-size:20px">놀이터</h3><p class="muted" id="gnote" style="margin:0 0 10px"></p><div class="gbtns">
+ <button type="button" data-g="catch"><svg viewBox="0 0 40 40"><ellipse cx="17" cy="20" rx="12" ry="8" fill="#f2a96b" stroke="#4a3a35" stroke-width="2"/><path d="M27 20l9-7v14z" fill="#f2a96b" stroke="#4a3a35" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18.5" r="1.8" fill="#4a3a35"/></svg>츄르 받기<small>떨어지는 츄르를 받아요</small></button>
+ <button type="button" data-g="mole"><svg viewBox="0 0 40 40"><circle cx="11" cy="13" r="6" fill="#b9b3c4" stroke="#4a3a35" stroke-width="2"/><circle cx="29" cy="13" r="6" fill="#b9b3c4" stroke="#4a3a35" stroke-width="2"/><ellipse cx="20" cy="25" rx="13" ry="11" fill="#cfc9d8" stroke="#4a3a35" stroke-width="2"/><circle cx="15" cy="24" r="1.8" fill="#4a3a35"/><circle cx="25" cy="24" r="1.8" fill="#4a3a35"/><circle cx="20" cy="28" r="1.8" fill="#e98aa0"/></svg>쥐돌이 잡기<small>튀어나오면 콕!</small></button>
+ <button type="button" data-g="pair"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="16" height="22" rx="5" fill="#a8c97c" stroke="#4a3a35" stroke-width="2"/><rect x="20" y="10" width="16" height="22" rx="5" fill="#fbf6ec" stroke="#4a3a35" stroke-width="2"/><path d="M24 24q4 3 8 0M25 19h1M30 19h1" stroke="#4a3a35" stroke-width="2" stroke-linecap="round"/></svg>냥이 짝꿍<small>같은 냥이를 찾아요</small></button>
+</div></section>
 <section class="card" id="walkc"><h3 style="font-size:20px">산책</h3><div id="walks"></div><button type="button" class="go" id="walkgo" style="margin-top:10px">산책 보내기</button><p class="muted" id="walknote" style="margin:8px 0 0"></p></section>
 </div>
 <div class="wrap">
@@ -552,6 +579,7 @@ nav button[aria-current=page]{color:var(--acc)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:8px 0 0}
 </style>
+<div id="game" hidden><div class="ghead"><b id="gtitle"></b><span id="gscore"></span><button type="button" id="gclose">그만</button></div><div id="garea"></div></div>
 <div id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 <p class="note wrap" id="savenote">기록은 이 폰의 브라우저에만 저장돼요. 폰을 바꾸기 전에 설정 탭에서 백업하세요.</p>
@@ -820,7 +848,7 @@ $('#form').onsubmit=e=>{
 $('#nospend').onclick=()=>{const t=today();if(S.nospend[t])return;S.nospend[t]=true;if(S.lastDay!==t){S.streak=S.lastDay===add(t,-1)?S.streak+1:1;S.lastDay=t;S.maxStreak=Math.max(S.maxStreak||0,S.streak)}reward('무지출 데이',0,1);save();toast('무지출 데이! 상자 티켓 +1');render()};
 $('#recent').onclick=e=>{const b=e.target.closest('.del');if(!b)return;const id=b.dataset.id;for(const m in E){const i=E[m].findIndex(x=>x.id===id);if(i>=0){E[m].splice(i,1);S.coins=Math.max(0,S.coins-10);save(m);toast('지웠어요 (츄르 -10)');render();return}}};
 
-function drawRoom(){if(!T){$('#stagemsg').textContent='3D를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';$('#stagemsg').hidden=false;return}roomSync();if(view==='room'){drawPet();drawWalks();drawGarden();setTimeout(walkReturn,500);$('#godeco').hidden=S.loc!=='room';$('#stage').className='stage '+(S.loc||'room');drawLoc();drawOut();const em=!locCats().length;$('#emptyc').hidden=!em;if(em)$('#emptyt').textContent=ownedCats().length?`${placeName(curKey())}에 냥이가 없어요. 3마리까지 데려올 수 있어요.`:'아직 냥이가 없어요. 도감에서 첫 상자를 열어보세요!'}}
+function drawRoom(){if(!T){$('#stagemsg').textContent='3D를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';$('#stagemsg').hidden=false;return}roomSync();if(view==='room'){drawPet();drawWalks();drawGarden();setTimeout(walkReturn,500);$('#godeco').hidden=S.loc!=='room';$('#stage').className='stage '+(S.loc||'room');drawLoc();drawOut();drawGames();const em=!locCats().length;$('#emptyc').hidden=!em;if(em)$('#emptyt').textContent=ownedCats().length?`${placeName(curKey())}에 냥이가 없어요. 3마리까지 데려올 수 있어요.`:'아직 냥이가 없어요. 도감에서 첫 상자를 열어보세요!'}}
 /* ================= 3D: models ================= */
 const T=window.THREE||null;
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b};
@@ -1676,6 +1704,57 @@ $('#outc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
  if(k==='forest'){const P=[['acorn','leaf'],['acorn','feather'],['clover','leaf']][i];addI(P[0],1+(r<.5?1:0));if(r<.45)addI(P[1],1)}else{const P=[['pearl','button'],['marble','coin'],['pearl','jelly']][i];addI(P[0],1);if(r<.4)addI(P[1],1)}
  if(r<.05){reward(k==='forest'?'숲 탐험':'바닷가',0,0,1);got.push('황금 상자 티켓!')}else{reward(k==='forest'?'숲 탐험':'바닷가',8);got.push('츄르 8개')}
  sp[i]=Date.now()+RECH*TU;save();outHop();outFound(b.querySelector('b').textContent,got)};
+
+/* ===== mini games ===== */
+const MGCAP=200;
+function mgState(){const d=today();if(!S.mg||S.mg.d!==d)S.mg={d,got:0};return S.mg}
+function drawGames(){const m=mgState();$('#gnote').textContent=m.got>=MGCAP?'오늘 놀이 츄르는 다 받았어요. 그래도 계속 놀 수 있어요!':`놀이로 오늘 츄르를 ${MGCAP-m.got}개 더 받을 수 있어요`}
+const G={stop:null,cur:null};
+function pickCat(){const L=locCats();const id=ROOM.sel&&L.includes(ROOM.sel)?ROOM.sel:(L[0]||(ownedCats()[0]||CATS[0]).id);return catBy(id)}
+function gOpen(t){if(G.stop){G.stop();G.stop=null}$('#game').hidden=false;$('#gtitle').textContent=t;$('#gscore').textContent='';$('#garea').innerHTML='';document.body.style.overflow='hidden'}
+function gClose(){if(G.stop){G.stop();G.stop=null}$('#game').hidden=true;document.body.style.overflow=''}
+function gEnd(name,churu,line){gClose();const m=mgState(),n=Math.max(0,Math.min(churu,MGCAP-m.got));if(n){m.got+=n;reward('놀이터 · '+name,n)}save();
+ const mb=$('#mbox');$('#modal').hidden=false;mb.innerHTML=`<h2>${name} 끝!</h2><p>${line}<br><b>${n?`츄르 ${n}개를 받았어요`:m.got>=MGCAP?'오늘 놀이 츄르는 다 받았어요':'다음엔 더 잘할 수 있어요!'}</b></p><div class="mrow"><button class="sm" type="button" id="gagain">한 번 더</button><button class="go" type="button" id="mok" style="margin-top:0">좋아!</button></div>`;
+ $('#mok').onclick=()=>{$('#modal').hidden=true;render()};$('#gagain').onclick=()=>{$('#modal').hidden=true;GAMES[G.cur]()};$('#mok').focus()}
+$('#gclose').onclick=()=>{gClose();render()};
+$('#gamec').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;G.cur=b.dataset.g;GAMES[G.cur]()};
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function gItem(x,it){x.save();x.translate(it.x,it.y);x.rotate(Math.sin(it.rot)*.5);x.lineWidth=2.5;x.strokeStyle='#4a3a35';
+ if(it.k==='churu'||it.k==='fish'){const gd=it.k==='fish',sc=gd?1.25:1;x.scale(sc,sc);x.fillStyle=gd?'#f2c84b':'#f2a96b';x.beginPath();x.ellipse(-3,0,17,11,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(12,0);x.lineTo(24,-10);x.lineTo(24,10);x.closePath();x.fill();x.stroke();x.fillStyle='#4a3a35';x.beginPath();x.arc(-11,-2,2.4,0,7);x.fill();if(gd){x.fillStyle='#fff8d8';x.beginPath();x.arc(-4,-5,3,0,7);x.fill()}}
+ else{rr(x,-10,-28,20,56,10);x.fillStyle='#6fae55';x.fill();x.stroke();x.fillStyle='#a8d48a';[[-3,-14],[4,-2],[-3,10]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.4,0,7);x.fill()})}
+ x.restore()}
+function gCatch(){gOpen('츄르 받기');const A=$('#garea'),cv=document.createElement('canvas');A.appendChild(cv);const dpr=Math.min(2,window.devicePixelRatio||1),W=A.clientWidth,H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');
+ const c=pickCat(),img=new Image();img.src=catThumb(c);let px=W/2,tx=W/2,score=0,items=[],pops=[],spawn=.4,raf,t0=performance.now(),last=t0,dur=30,shake=0;
+ const mv=e=>{const r=cv.getBoundingClientRect();tx=Math.max(44,Math.min(W-44,e.clientX-r.left))};cv.addEventListener('pointerdown',mv);cv.addEventListener('pointermove',mv);
+ const frame=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-t0)/1000,left=Math.max(0,dur-el);px+=(tx-px)*Math.min(1,dt*14);
+  spawn-=dt;if(spawn<=0){spawn=Math.max(.3,.75-el*.014);const r=Math.random();items.push({x:30+Math.random()*(W-60),y:-40,v:160+el*7+Math.random()*70,k:r<.15?'cuc':r<.3?'fish':'churu',rot:Math.random()*6})}
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle='#cfe0b0';rr(x,-10,H-44,W+20,60,26);x.fill();
+  const cs=Math.min(110,W*.28),cy=H-44-cs*.42;let sx=shake>0?Math.sin(now/20)*6:0;shake-=dt;
+  items.forEach(it=>{it.y+=it.v*dt;it.rot+=dt*3;gItem(x,it)});
+  items=items.filter(it=>{if(it.y>cy-cs*.35&&it.y<cy+cs*.2&&Math.abs(it.x-px)<cs*.45){if(it.k==='cuc'){score=Math.max(0,score-5);shake=.4;pops.push({x:it.x,y:it.y,t:'깜짝! -5',c:'#4f8f3f',a:1})}else{const g=it.k==='fish'?3:1;score+=g;pops.push({x:it.x,y:it.y,t:'+'+g,c:'#d9533f',a:1})}return false}return it.y<H+40});
+  if(img.complete&&img.naturalWidth)x.drawImage(img,px-cs/2+sx,cy-cs/2,cs,cs);
+  x.textAlign='center';x.font='22px Jua';pops.forEach(p=>{p.y-=50*dt;p.a-=dt*1.4;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;x.fillText(p.t,p.x,p.y)});x.globalAlpha=1;pops=pops.filter(p=>p.a>0);
+  if(el<2.2){x.fillStyle='rgba(74,58,53,.75)';x.font='18px Jua';x.fillText('화면을 좌우로 밀어서 냥이를 움직여요',W/2,H*.35);x.fillText('오이는 피해요!',W/2,H*.35+26)}
+  $('#gscore').textContent=`${score}점 · ${Math.ceil(left)}초`;
+  if(left<=0){gEnd('츄르 받기',Math.min(60,score),`${c.name}${jo(c.name,'이','가')} ${score}점을 받았어요`);return}raf=requestAnimationFrame(frame)};
+ raf=requestAnimationFrame(frame);G.stop=()=>cancelAnimationFrame(raf)}
+const MOUSE=`<svg viewBox="0 0 60 60"><circle cx="15" cy="20" r="10" fill="#b9b3c4" stroke="#4a3a35" stroke-width="2.5"/><circle cx="45" cy="20" r="10" fill="#b9b3c4" stroke="#4a3a35" stroke-width="2.5"/><circle cx="15" cy="20" r="5" fill="#f2b8c8"/><circle cx="45" cy="20" r="5" fill="#f2b8c8"/><ellipse cx="30" cy="38" rx="20" ry="18" fill="#cfc9d8" stroke="#4a3a35" stroke-width="2.5"/><circle cx="23" cy="35" r="2.8" fill="#3a2f33"/><circle cx="37" cy="35" r="2.8" fill="#3a2f33"/><circle cx="30" cy="42" r="2.6" fill="#e98aa0"/><path d="M14 42h-8M14 46l-7 3M46 42h8M46 46l7 3" stroke="#4a3a35" stroke-width="1.6"/></svg>`;
+const CUCS=`<svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="52" rx="12" fill="#6fae55" stroke="#4a3a35" stroke-width="2.5"/><circle cx="26" cy="20" r="2.4" fill="#a8d48a"/><circle cx="34" cy="31" r="2.4" fill="#a8d48a"/><circle cx="26" cy="43" r="2.4" fill="#a8d48a"/></svg>`;
+function gMole(){gOpen('쥐돌이 잡기');const A=$('#garea');A.innerHTML=`<p class="muted" style="text-align:center;margin:14px 16px 0">쥐돌이가 튀어나오면 콕! 오이는 누르지 마요</p><div class="mole">${Array.from({length:9},(_,i)=>`<button type="button" data-i="${i}" aria-label="구멍 ${i+1}"></button>`).join('')}</div>`;
+ const hs=[...A.querySelectorAll('.mole button')],st=hs.map(()=>({k:null,u:0}));let score=0,t0=performance.now(),dur=25,tm,c=pickCat();
+ const tick=()=>{const now=performance.now(),el=(now-t0)/1000,left=dur-el;if(left<=0){gEnd('쥐돌이 잡기',Math.min(50,score*2),`쥐돌이 ${score}마리를 잡았어요`);return}
+  hs.forEach((h,i)=>{if(st[i].k&&now>st[i].u){st[i].k=null;h.classList.remove('up')}});
+  if(Math.random()<.3+el*.012){const fr=hs.map((h,i)=>i).filter(i=>!st[i].k);if(fr.length){const i=fr[Math.floor(Math.random()*fr.length)],k=Math.random()<.2?'cuc':'mouse';st[i]={k,u:now+Math.max(560,1150-el*22)};hs[i].classList.remove('up');hs[i].innerHTML=k==='cuc'?CUCS:MOUSE;requestAnimationFrame(()=>requestAnimationFrame(()=>hs[i].classList.add('up')))}}
+  $('#gscore').textContent=`${score}마리 · ${Math.ceil(left)}초`};
+ tm=setInterval(tick,140);tick();G.stop=()=>clearInterval(tm);
+ A.querySelector('.mole').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(!st[i].k)return;if(st[i].k==='mouse'){score++;if(score%4===1)meow(c)}else score=Math.max(0,score-2);st[i].k=null;b.classList.remove('up')})}
+function gPair(){gOpen('냥이 짝꿍');const A=$('#garea'),own=ownedCats(),pool=(own.length>=6?own:CATS).slice().sort(()=>Math.random()-.5).slice(0,6),deck=pool.concat(pool).map(c=>c.id).sort(()=>Math.random()-.5);let open=[],done=0,moves=0,lock=false,t0=performance.now(),tm;
+ A.innerHTML=`<p class="muted" style="text-align:center;margin:14px 16px 0">카드를 두 장씩 뒤집어서 같은 냥이를 찾아요</p><div class="pair">${deck.map((id,i)=>`<button type="button" data-i="${i}" aria-label="카드 ${i+1}"><img src="${catThumb(catBy(id))}" alt=""></button>`).join('')}</div>`;
+ const upd=()=>{$('#gscore').textContent=`${moves}번 · ${Math.floor((performance.now()-t0)/1000)}초`};tm=setInterval(upd,500);upd();G.stop=()=>clearInterval(tm);
+ A.querySelector('.pair').onclick=e=>{const b=e.target.closest('button');if(!b||lock||b.classList.contains('open'))return;b.classList.add('open');open.push(b);if(open.length<2)return;moves++;upd();const[a,q]=open;
+  if(deck[a.dataset.i]===deck[q.dataset.i]){a.classList.add('done');q.classList.add('done');open=[];done++;if(done===6){lock=true;setTimeout(()=>gEnd('냥이 짝꿍',Math.max(10,50-(moves-6)*4),`${moves}번 만에 다 찾았어요`),600)}}
+  else{lock=true;setTimeout(()=>{a.classList.remove('open');q.classList.remove('open');open=[];lock=false},750)}}}
+const GAMES={catch:gCatch,mole:gMole,pair:gPair};
 /* ===== walks ===== */
 const PLACES=[
  {id:'park',name:'동네 공원',req:null,tr:['acorn','leaf','clover'],sv:[['도토리 배지','#b8794a','round'],['비눗방울 병','#9fd8ff','round'],['공원 지도','#a3c785','leaf']],ln:['벤치에서 낮잠 잤다냥','비둘기랑 눈싸움했어','도토리 주웠어!']},
