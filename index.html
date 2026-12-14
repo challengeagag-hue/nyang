@@ -40,6 +40,7 @@ header h1{font-size:30px;flex:1;color:#3d2f63;text-shadow:0 2px 0 #fff}
   <h1>냥냥 가계부</h1>
   <span class="pill" title="츄르"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0z" fill="#ffb24d" stroke="#4a3a35" stroke-width="1.6"/><path d="M18 12l4-4v8z" fill="#ffb24d" stroke="#4a3a35" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.3" fill="#4a3a35"/></svg><span id="coins">0</span></span>
   <span class="pill" title="상자 티켓"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4v9l-9 4-9-4z" fill="#d9a066" stroke="#4a3a35" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 9l9 4 9-4M12 13v9" stroke="#4a3a35" stroke-width="1.6" fill="none"/></svg><span id="tix">0</span></span>
+  <button type="button" class="hhelp" id="hhelp" aria-label="도움말">?</button>
 </div></header>
 <style>
 #a2hs{background:var(--card);border-bottom:2px solid var(--line)}
@@ -476,13 +477,14 @@ label.f{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
     <div class="bud"><button class="sm" type="button" id="bkcopy" style="flex:1">백업 코드 복사</button><button class="sm" type="button" id="bkload" style="flex:1;background:var(--acc);color:#fff">붙여넣은 코드 불러오기</button></div>
     <h3 style="font-size:18px;margin-top:18px">보상 규칙</h3>
     <ul class="rules">
-      <li>기록 하나마다 츄르 10개</li>
-      <li>그날 첫 기록이면 츄르 20개 + 연속 기록 하루당 5개 더 (최대 50개)</li>
-      <li>기록한 날 하루 예산을 지키면 다음 날 츄르 30개</li>
+      <li>하루에 한 번, 그날 첫 기록에 츄르 30개 + 연속 기록 하루당 5개 더 (최대 60개). 여러 건 적어도 보상은 같아요</li>
+      <li>기록한 날 하루 예산을 지키면 다음 날 츄르 40개</li>
       <li>돈을 한 푼도 안 쓴 날은 밤 9시부터 무지출 버튼으로 츄르 30개 (무지출 7일마다 상자 티켓 1장 더)</li>
       <li>한 주에 5일 이상 기록하면 상자 티켓 1장</li>
       <li>한 달 예산을 지키고 10일 이상 기록하면 황금 상자 (희귀 이상 확정)</li>
+      <li>놀이터 미니게임과 산책, 텃밭으로도 츄르를 모을 수 있어요</li>
     </ul>
+    <button class="sm" type="button" id="tutagain" style="width:100%;margin-top:8px">처음 안내 다시 보기</button>
   </section>
   <section class="card"><h3 style="font-size:20px">지출 분류</h3><p class="muted">대분류 아래 중분류를 넣고 뺄 수 있어요.</p><div id="m-out"></div></section>
   <section class="card"><h3 style="font-size:20px">수입 분류</h3><div id="m-in"></div></section>
@@ -615,6 +617,20 @@ nav button[aria-current=page]{color:var(--acc)}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:8px 0 0}
 </style>
 <div id="game" hidden><div class="ghead"><b id="gtitle"></b><span id="gscore"></span><button type="button" id="gclose">그만</button></div><div id="garea"></div></div>
+<style>
+header .hhelp{width:38px;height:38px;min-width:38px;min-height:0;aspect-ratio:1;line-height:1;border-radius:50%;border:0;background:light-dark(#fbf6e2,#3b4434);color:var(--ink);font-family:Jua;font-size:20px;box-shadow:var(--pfs);padding:0;flex:none;cursor:pointer}
+.tut{text-align:left}
+.tut .ti{display:grid;place-items:center;height:96px;margin:2px 0 8px}
+.tut .ti svg{width:84px;height:84px}
+.tut h2{text-align:center;font-size:24px;margin:0 0 8px}
+.tut p{margin:0 0 8px;font-size:16px;line-height:1.5}
+.tut ul{margin:0 0 6px;padding-left:20px;font-size:15px;line-height:1.55}
+.tut .dots{display:flex;justify-content:center;gap:6px;margin:10px 0 12px}
+.tut .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.tut .dots i.on{background:var(--acc)}
+.tut .tb{display:flex;gap:8px}
+.tut .tb button{flex:1}
+</style>
 <div id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status"></div>
 <p class="note wrap" id="savenote">기록은 이 폰의 브라우저에만 저장돼요. 폰을 바꾸기 전에 설정 탭에서 백업하세요.</p>
@@ -815,7 +831,7 @@ function settle(){
  const t=today(),y=add(t,-1);const before=S.coins+S.tickets*1000+S.gold*100000;const touched=[];
  while(S.settled<y){
   const d=add(S.settled,1);
-  if(S.budget&&recorded(d)&&outSum(inRange(d,d))<=dBudget(d))reward(`${+d.slice(5,7)}/${+d.slice(8)} 하루 예산 지킴`,30);
+  if(S.budget&&recorded(d)&&outSum(inRange(d,d))<=dBudget(d))reward(`${+d.slice(5,7)}/${+d.slice(8)} 하루 예산 지킴`,40);
   S.settled=d;
  }
  const tm=monday(t);
@@ -873,10 +889,10 @@ $('#form').onsubmit=e=>{
  const d=$('#date').value||today(),m=d.slice(0,7),t=today();
  const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,t:type,a,c:cat,sc:sub,pm,pd,m:$('#memo').value.trim().slice(0,40)};S.lastPm[type]=[pm,pd];
  (E[m]=E[m]||[]).push(en);
- reward('기록',10);let msg='기록 완료! 츄르 +10';
+ let msg='기록 완료!';
  if(S.lastDay!==t){
   S.streak=S.lastDay===add(t,-1)?S.streak+1:1;S.lastDay=t;S.maxStreak=Math.max(S.maxStreak||0,S.streak);
-  const b=Math.min(50,20+(S.streak-1)*5);reward(`첫 기록 (연속 ${S.streak}일)`,b);msg=`오늘 첫 기록! 연속 ${S.streak}일 · 츄르 +${10+b}`;
+  const b=Math.min(60,30+(S.streak-1)*5);reward(`오늘 기록 (연속 ${S.streak}일)`,b);msg=`오늘 기록 완료! 연속 ${S.streak}일 · 츄르 +${b}`;
  }
  save(m);amt.value='';$('#memo').value='';toast(msg);render();
  ROOM.agents.forEach(a=>{const q=pet(a.id);q.m=Math.min(100,q.m+4)});{const ag=ROOM.agents[Math.floor(Math.random()*ROOM.agents.length)];if(ag){act(ag,'hop');say(ag.id,pick(LINES.record))}}
@@ -1950,11 +1966,32 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 let view='room';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>{if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});['room','report','book','deco','set'].forEach(v=>$('#v-'+v).hidden=v!==view);render();scrollTo(0,0)});
 
+/* ---------- first-run guide ---------- */
+const TUT_CHU='<svg viewBox="0 0 24 24"><path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0z" fill="#ffb24d" stroke="#4a3a35" stroke-width="1.4"/><path d="M18 12l4-4v8z" fill="#ffb24d" stroke="#4a3a35" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="#4a3a35"/></svg>';
+const TUT_BOX='<svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4v9l-9 4-9-4z" fill="#d9a066" stroke="#4a3a35" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9l9 4 9-4M12 13v9" stroke="#4a3a35" stroke-width="1.4" fill="none"/></svg>';
+const TUT_PEN='<svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="3" fill="#fbf6e2" stroke="#4a3a35" stroke-width="1.4"/><path d="M7.5 8h7M7.5 12h7M7.5 16h4" stroke="#4a3a35" stroke-width="1.4" stroke-linecap="round"/><path d="M15 19l5-5 1.6 1.6-5 5H15z" fill="#9cc57a" stroke="#4a3a35" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const TUT_CAT='<svg viewBox="0 0 24 24"><path d="M4 9l1-5 4 3h6l4-3 1 5c1 2 1 4 0 6-1.5 4-5 6-8 6s-6.5-2-8-6c-1-2-1-4 0-6z" fill="#a8c98a" stroke="#4a3a35" stroke-width="1.4" stroke-linejoin="round"/><circle cx="9" cy="12.5" r="1.2" fill="#4a3a35"/><circle cx="15" cy="12.5" r="1.2" fill="#4a3a35"/><path d="M11 15.5q1 1 2 0" stroke="#4a3a35" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
+const TUT=[
+ [TUT_CAT,'냥냥 가계부에 어서 와요!','<p>돈을 쓰거나 벌면 냥이방 아래 <b>오늘의 기록</b>에 적어요. 기록하면 츄르를 받아요.</p><p>츄르로 냥이를 먹이고, 모은 상자 티켓으로 새 냥이와 소품을 뽑아요.</p>'],
+ [TUT_PEN,'기록 보상은 하루 한 번','<p>그날 <b>첫 기록</b>에 츄르 30개를 받아요. 매일 이어서 기록하면 하루에 5개씩 늘어나요 (최대 60개).</p><p>여러 건을 적어도 보상은 같아요. 쓴 만큼만 솔직하게 적으면 돼요.</p>'],
+ [TUT_BOX,'돈을 잘 쓰면 큰 보상','<ul><li>하루 예산 지키기: 다음 날 츄르 40개</li><li>무지출 데이: 밤 9시에 츄르 30개 + 달력에 냥이 도장</li><li>한 주 5일 기록: 상자 티켓</li><li>한 달 예산 달성: 황금 상자 티켓</li></ul><p>안 쓴 돈을 적으면 예산과 무지출 보상을 놓쳐요.</p>'],
+ [TUT_CHU,'냥이랑 놀기','<p><b>냥이방</b>에서 쓰다듬고 놀아주고 츄르를 줘요. 친해지면 선물을 물어와요.</p><p>놀이터 미니게임, 산책, 텃밭으로도 츄르를 모을 수 있어요.</p><p>오른쪽 위 <b>?</b> 버튼으로 이 안내를 다시 볼 수 있어요.</p>']
+];
+let tutI=0;
+function showTut(i=0){tutI=i;const [ic,h,b]=TUT[i],last=i===TUT.length-1;const mb=$('#mbox');$('#modal').hidden=false;
+ mb.innerHTML=`<div class="tut"><div class="ti">${ic}</div><h2>${h}</h2>${b}<div class="dots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="tb">${i?'<button type="button" class="sm" id="tprev">이전</button>':'<button type="button" class="sm" id="tskip">건너뛰기</button>'}<button type="button" class="sm" id="tnext" style="background:var(--acc);color:#fff">${last?'시작하기':'다음'}</button></div></div>`;
+ const done=()=>{$('#modal').hidden=true;mb.innerHTML='';if(S&&!S.tut1){S.tut1=1;save()}};
+ $('#tnext').onclick=()=>{try{sfxClick()}catch(e){}last?done():showTut(i+1)};
+ const pv=$('#tprev');if(pv)pv.onclick=()=>showTut(i-1);const sk=$('#tskip');if(sk)sk.onclick=done};
+$('#hhelp').onclick=()=>showTut(0);
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='tutagain')showTut(0)});
+let tutQ=false;function maybeTut(){if(S&&!S.tut1&&!tutQ){tutQ=true;setTimeout(()=>{if($('#modal').hidden)showTut(0);else tutQ=false},700)}}
+
 function render(){
  if(!S)return;
  ensure();
  $('#coins').textContent=S.coins.toLocaleString('ko-KR');$('#tix').textContent=S.tickets+S.gold;
- drawRoom();if(view==='room')drawHome();if(view==='report')drawReport();if(view==='book')drawBook();if(view==='deco')drawDeco();if(view==='set')drawSet();drawNudge();
+ maybeTut();drawRoom();if(view==='room')drawHome();if(view==='report')drawReport();if(view==='book')drawBook();if(view==='deco')drawDeco();if(view==='set')drawSet();drawNudge();
 }
 
 /* ---------- load ---------- */
